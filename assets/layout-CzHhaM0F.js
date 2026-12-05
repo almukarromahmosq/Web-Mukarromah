@@ -59,18 +59,8 @@ import{k as m,a as o,c as v,n as u,g as p}from"./index-DWj9LPsn.js";function g()
 
         <div class="nav-label">Program</div>
         <div class="nav-item">
-          <a href="/admin/infaq" data-page="admin/infaq" data-tooltip="Infaq / Bantuan">
-            <i class="bi bi-hand-thumbs-up"></i> <span class="nav-text">Infaq / Bantuan</span>
-          </a>
-        </div>
-        <div class="nav-item">
-          <a href="/admin/ramadhan" data-page="admin/ramadhan" data-tooltip="Ramadhan">
-            <i class="bi bi-moon-stars"></i> <span class="nav-text">Ramadhan</span>
-          </a>
-        </div>
-        <div class="nav-item">
-          <a href="/admin/qurban" data-page="admin/qurban" data-tooltip="Qurban">
-            <i class="bi bi-shop"></i> <span class="nav-text">Qurban</span>
+          <a href="/admin/infaq" data-page="admin/infaq" data-tooltip="Program">
+            <i class="bi bi-collection"></i> <span class="nav-text">Program</span>
           </a>
         </div>
 

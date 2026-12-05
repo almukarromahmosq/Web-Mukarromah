@@ -5,11 +5,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Informasi Masjid - Masjid Besar Al Mukarromah</title>
-  <meta name="description" content="Sistem Informasi Masjid Besar Al Mukarromah - Portal berita, laporan keuangan, program donasi, infaq, ramadhan, dan qurban masjid." />
-  <meta name="keywords" content="masjid, sistem informasi masjid, donasi, infaq, laporan keuangan masjid, qurban, ramadhan" />
+  <meta name="description" content="Sistem Informasi Masjid Besar Al Mukarromah - Portal berita, laporan keuangan, program, donasi, dan zakat masjid." />
+  <meta name="keywords" content="masjid, sistem informasi masjid, program masjid, donasi, infaq, zakat, laporan keuangan masjid" />
   <meta name="author" content="@rian_themaster" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://masjidalmukarromahkra.netlify.app/" />
+  <link rel="canonical" href="https://almukarromahmosq.github.io/Web-Mukarromah/" />
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="192x192" href="https://drive.google.com/uc?export=view&id=1PX6xdhJI6RrjD9JPQMB7RJUDtPXO882z" />
@@ -17,17 +17,17 @@
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://masjidalmukarromahkra.netlify.app/" />
+  <meta property="og:url" content="https://almukarromahmosq.github.io/Web-Mukarromah/" />
   <meta property="og:title" content="Sistem Informasi Masjid - Masjid Besar Al Mukarromah" />
-  <meta property="og:description" content="Portal berita, laporan keuangan, program donasi, infaq, ramadhan, dan qurban masjid." />
+  <meta property="og:description" content="Portal berita, laporan keuangan, program, donasi, dan zakat masjid." />
   <meta property="og:image" content="https://drive.google.com/uc?export=view&id=1PX6xdhJI6RrjD9JPQMB7RJUDtPXO882z" />
   <meta property="og:site_name" content="Masjid Besar Al Mukarromah" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://masjidalmukarromahkra.netlify.app/" />
+  <meta name="twitter:url" content="https://almukarromahmosq.github.io/Web-Mukarromah/" />
   <meta name="twitter:title" content="Sistem Informasi Masjid - Masjid Besar Al Mukarromah" />
-  <meta name="twitter:description" content="Portal berita, laporan keuangan, program donasi, infaq, ramadhan, dan qurban masjid." />
+  <meta name="twitter:description" content="Portal berita, laporan keuangan, program, donasi, dan zakat masjid." />
   <meta name="twitter:image" content="https://drive.google.com/uc?export=view&id=1PX6xdhJI6RrjD9JPQMB7RJUDtPXO882z" />
 
   <!-- Theme Color -->
@@ -51,9 +51,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/monokai.min.css" />
 
-  <!-- App CSS -->
-
-
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-FK99VGK7J2"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -63,7 +60,7 @@
     gtag('config', 'G-FK99VGK7J2');
   </script>
   <script type="module" crossorigin src="./assets/index-DWj9LPsn.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CIjle9bC.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-Cljle9bC.css">
 </head>
 
 <body>
@@ -89,8 +86,22 @@
   <!-- Runtime Config (edit config.js to set your own API URL) -->
   <script src="./config.js"></script>
 
-  <!-- App -->
-
+  <!-- Fix GitHub Pages base path for Open in New Tab -->
+  <script>
+    (function () {
+      var base = '/Web-Mukarromah';
+      function fixLinks() {
+        document.querySelectorAll('a[href^="/"]').forEach(function (a) {
+          var h = a.getAttribute('href');
+          if (h && !h.startsWith(base) && !h.startsWith('//')) {
+            a.setAttribute('href', base + h);
+          }
+        });
+      }
+      new MutationObserver(fixLinks).observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener('DOMContentLoaded', fixLinks);
+    })();
+  </script>
 </body>
 
 </html>

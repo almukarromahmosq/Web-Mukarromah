@@ -1,13 +1,21 @@
 import{a as d,f as v,e as b,g as w,t as g,l as A}from"./index-DWj9LPsn.js";import{g as f}from"./prayerTimes-BHOfBm3g.js";var I="Beranda";function T(){return`
+    <style>
+      .hero-section::before,
+      .hero-section::after {
+        display: none !important;
+        content: none !important;
+        background: none !important;
+      }
+    </style>
     <div id="homeContent">
       <!-- Hero skeleton -->
-      <div class="hero-section" style="position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(15,61,34,.86),rgba(26,107,60,.78)),url('https://drive.google.com/thumbnail?id=1r1iI4NdLJK5v1CTm34JxqZTr2mkzzqqb&sz=w1920') center/cover no-repeat">
+      <div class="hero-section" style="position:relative;overflow:hidden;background:radial-gradient(ellipse at 70% 50%, rgba(10,35,20,0.35) 0%, rgba(7,26,15,0.88) 100%),linear-gradient(90deg, rgba(8,32,18,0.92) 0%, rgba(12,48,27,0.68) 55%, rgba(8,32,18,0.78) 100%),url('https://drive.google.com/thumbnail?id=1r1iI4NdLJK5v1CTm34JxqZTr2mkzzqqb&sz=w1920') center/cover no-repeat">
         <div class="container" style="position:relative;z-index:2">
           <div class="row align-items-center">
             <div class="col-lg-7">
               <div class="hero-badge"><i class="bi bi-building"></i> Selamat Datang</div>
-              <h1 class="hero-title" id="heroTitle">Memuat...</h1>
-              <p class="hero-subtitle" id="heroSubtitle"></p>
+              <h1 class="hero-title" id="heroTitle" style="text-shadow:0 2px 12px rgba(0,0,0,0.45)">Memuat...</h1>
+              <p class="hero-subtitle" id="heroSubtitle" style="text-shadow:0 1px 8px rgba(0,0,0,0.45)"></p>
               <div class="hero-actions d-flex align-items-center gap-3">
                 <a href="/donasi" id="heroDonasiBtn" class="btn-hero-primary"><i class="bi bi-qr-code"></i> Donasi Sekarang</a>
                 <a href="/berita" class="btn-hero-outline"><i class="bi bi-newspaper"></i> Baca Berita</a>

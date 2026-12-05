@@ -1,7 +1,7 @@
-import{d as i,h as r,a as o,c as u,i as l,k,p as I,f as v,j as w,e as Q}from"./index-DWj9LPsn.js";import{i as D,r as B,s as S,d as x,h as T}from"./programExtras-gCmq9gxM.js";var N="Kelola Infaq/Bantuan",s,d,p=[],c="",f,h;function L(){return`
+import{d as i,h as r,a as o,c as u,i as l,k,p as I,f as v,j as w,e as Q}from"./index-DWj9LPsn.js";import{i as D,r as B,s as S,d as x,h as T}from"./programExtras-gCmq9gxM.js";var N="Kelola Program",s,d,p=[],c="",f,h;function L(){return`
     <div class="admin-card">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h6 class="fw-bold mb-0"><i class="bi bi-hand-thumbs-up me-2"></i>Program Infaq / Bantuan</h6>
+        <h6 class="fw-bold mb-0"><i class="bi bi-collection me-2"></i>Daftar Program</h6>
         <button class="btn btn-sm btn-admin-primary" id="btnAddProg"><i class="bi bi-plus-circle me-1"></i>Tambah Program</button>
       </div>
       <div class="table-responsive">

@@ -1,8 +1,8 @@
 import{a as d,f as v,e as b,g as w,t as g,l as A}from"./index-DWj9LPsn.js";import{g as f}from"./prayerTimes-BHOfBm3g.js";var I="Beranda";function T(){return`
     <div id="homeContent">
       <!-- Hero skeleton -->
-      <div class="hero-section">
-        <div class="container">
+      <div class="hero-section" style="position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(15,61,34,.86),rgba(26,107,60,.78)),url('https://drive.google.com/thumbnail?id=1r1iI4NdLJK5v1CTm34JxqZTr2mkzzqqb&sz=w1920') center/cover no-repeat">
+        <div class="container" style="position:relative;z-index:2">
           <div class="row align-items-center">
             <div class="col-lg-7">
               <div class="hero-badge"><i class="bi bi-building"></i> Selamat Datang</div>

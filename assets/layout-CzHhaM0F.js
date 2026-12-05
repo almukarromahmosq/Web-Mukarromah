@@ -51,11 +51,6 @@ import{k as m,a as o,c as v,n as u,g as p}from"./index-DWj9LPsn.js";function g()
             <i class="bi bi-calendar-event"></i> <span class="nav-text">Kajian & Kegiatan</span>
           </a>
         </div>
-        <div class="nav-item nav-masjid-only">
-          <a href="/admin/jumat" data-page="admin/jumat" data-tooltip="Petugas Jumat">
-            <i class="bi bi-mic"></i> <span class="nav-text">Petugas Jumat</span>
-          </a>
-        </div>
 
         <div class="nav-label">Program</div>
         <div class="nav-item">

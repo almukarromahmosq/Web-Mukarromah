@@ -6,6 +6,22 @@ import{a as d,f as v,e as b,g as w,t as g,l as A}from"./index-DWj9LPsn.js";impor
         content: none !important;
         background: none !important;
       }
+      .donasi-hero {
+        padding: 36px 0 !important;
+      }
+      .donasi-hero .qris-card {
+        padding: 18px 20px !important;
+        max-width: 340px;
+        margin: 0 auto;
+      }
+      .donasi-hero .qris-card img {
+        max-height: 220px;
+        width: auto;
+        max-width: 100%;
+        object-fit: contain;
+        margin: 0 auto;
+        display: block;
+      }
     </style>
     <div id="homeContent">
       <!-- Hero skeleton -->

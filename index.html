@@ -932,6 +932,125 @@
       window.addEventListener('DOMContentLoaded', renderCustomDonasiPage);
     })();
   </script>
+  <!-- Penyesuaian Jadwal Sholat Standar Aplikasi MASA Muhammadiyah (Titik Masjid Besar Al Mukarromah Karanganyar) -->
+  <script>
+    (function () {
+      // Koordinat Masjid Besar Al Mukarromah, Jl. Kapten Mulyadi No. 1, Karanganyar
+      const LAT = -7.5961;
+      const LNG = 110.9422;
+      const ELEV = 160; // mdpl
+      const TZ = 7;     // WIB (UTC+7)
+
+      function d2r(d) { return (d * Math.PI) / 180; }
+      function r2d(r) { return (r * 180) / Math.PI; }
+      function fixHour(a) { return a - 24 * Math.floor(a / 24); }
+
+      function sunPosition(jd) {
+        const D = jd - 2451545.0;
+        const g = (357.529 + 0.98560028 * D) % 360;
+        const q = (280.459 + 0.98564736 * D) % 360;
+        const L = (q + 1.915 * Math.sin(d2r(g)) + 0.020 * Math.sin(d2r(2 * g))) % 360;
+        const e = 23.439 - 0.00000036 * D;
+        const RA = r2d(Math.atan2(Math.cos(d2r(e)) * Math.sin(d2r(L)), Math.cos(d2r(L)))) / 15;
+        const decl = r2d(Math.asin(Math.sin(d2r(e)) * Math.sin(d2r(L))));
+        const eqt = q / 15 - fixHour(RA);
+        return { decl, eqt };
+      }
+
+      function computeDayTimes(date) {
+        let year = date.getFullYear();
+        let month = date.getMonth() + 1;
+        const day = date.getDate();
+        if (month <= 2) { year -= 1; month += 12; }
+        const A = Math.floor(year / 100);
+        const B = 2 - A + Math.floor(A / 4);
+        const jd = Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5 - LNG / 360;
+
+        function sunAngleTime(angle, t, ccw) {
+          const { decl, eqt } = sunPosition(jd + t);
+          const noon = fixHour(12 - eqt);
+          const v = (-Math.sin(d2r(angle)) - Math.sin(d2r(decl)) * Math.sin(d2r(LAT))) /
+                    (Math.cos(d2r(decl)) * Math.cos(d2r(LAT)));
+          const tDiff = r2d(Math.acos(Math.max(-1, Math.min(1, v)))) / 15;
+          return noon + (ccw ? -tDiff : tDiff);
+        }
+
+        function midDay(t) {
+          const { eqt } = sunPosition(jd + t);
+          return fixHour(12 - eqt);
+        }
+
+        function asharTime(t) {
+          const { decl } = sunPosition(jd + t);
+          const angle = -r2d(Math.atan(1 / (1 + Math.tan(Math.abs(d2r(LAT - decl))))));
+          return sunAngleTime(angle, t, false);
+        }
+
+        // Dip sudut terbit/maghrib memperhitungkan refraksi atmosfer + ketinggian 160 mdpl
+        const sunRiseDip = 0.833 + 0.0347 * Math.sqrt(ELEV);
+
+        // Parameter Hisab Muhammadiyah (MASA): Subuh -18°, Isya -18°
+        let subuh   = sunAngleTime(18, 5 / 24, true);
+        let terbit  = sunAngleTime(sunRiseDip, 6 / 24, true);
+        let dzuhur  = midDay(12 / 24);
+        let ashar   = asharTime(13 / 24);
+        let maghrib = sunAngleTime(sunRiseDip, 18 / 24, false);
+        let isya    = sunAngleTime(18, 18 / 24, false);
+
+        // Konversi ke WIB + Ihtiyat Tarjih Muhammadiyah
+        const offset = TZ - LNG / 15;
+        function toStr(hours, ihtiyatMin) {
+          let totalMin = Math.ceil(fixHour(hours + offset) * 60 + ihtiyatMin);
+          const hh = String(Math.floor(totalMin / 60) % 24).padStart(2, '0');
+          const mm = String(totalMin % 60).padStart(2, '0');
+          return `${hh}:${mm}`;
+        }
+
+        // Dhuha: matahari naik ±4.5° di atas ufuk timur
+        let dhuha = sunAngleTime(-4.5, 9 / 24, true);
+
+        return {
+          subuh:   toStr(subuh, 0),
+          terbit:  toStr(terbit, -1),
+          dhuha:   toStr(dhuha, 0),
+          dzuhur:  toStr(dzuhur, 2),
+          ashar:   toStr(ashar, 2),
+          maghrib: toStr(maghrib, 2),
+          isya:    toStr(isya, 2)
+        };
+      }
+
+      function applyMasaPrayerTimes() {
+        const times = computeDayTimes(new Date());
+
+        // 1. Update Prayer Bar di halaman Beranda (.prayer-chip)
+        document.querySelectorAll('.prayer-chip').forEach(chip => {
+          const nameEl = chip.querySelector('.prayer-chip-name');
+          const timeEl = chip.querySelector('.prayer-chip-time');
+          if (!nameEl || !timeEl) return;
+          const key = nameEl.textContent.trim().toLowerCase();
+          if (times[key] && timeEl.textContent !== times[key]) {
+            timeEl.textContent = times[key];
+          }
+        });
+
+        // 2. Update Jadwal Shalat di Sidebar (.jadwal-table)
+        document.querySelectorAll('.jadwal-table tr').forEach(row => {
+          const cells = row.querySelectorAll('td');
+          if (cells.length < 2) return;
+          const key = cells[0].textContent.trim().toLowerCase();
+          if (times[key] && cells[1].textContent !== times[key]) {
+            cells[1].textContent = times[key];
+          }
+        });
+      }
+
+      const observer = new MutationObserver(applyMasaPrayerTimes);
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('DOMContentLoaded', applyMasaPrayerTimes);
+      setInterval(applyMasaPrayerTimes, 60000);
+    })();
+  </script>
 </body>
 
 </html>

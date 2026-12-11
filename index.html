@@ -56,7 +56,6 @@
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
-
     gtag('config', 'G-FK99VGK7J2');
   </script>
   <script type="module" crossorigin src="./assets/index-DWj9LPsn.js"></script>
@@ -83,7 +82,7 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
-  <!-- Runtime Config (edit config.js to set your own API URL) -->
+  <!-- Runtime Config -->
   <script src="./config.js"></script>
 
   <!-- Fix GitHub Pages base path for Open in New Tab -->
@@ -126,7 +125,6 @@
 
       const observer = new MutationObserver(highlightActiveMenu);
       observer.observe(document.body, { childList: true, subtree: true });
-
       window.addEventListener('popstate', highlightActiveMenu);
       document.addEventListener('click', function () {
         setTimeout(highlightActiveMenu, 50);
@@ -145,14 +143,12 @@
         const heroContainer = document.querySelector('.hero-section .container');
         if (!heroContainer) return;
 
-        // Ambil semua card program yang dirender di halaman Beranda
         const sourceCards = Array.from(document.querySelectorAll('.program-card')).filter(
           (el) => !el.closest('.hero-program-slider')
         );
 
         if (sourceCards.length === 0) return;
 
-        // Bungkus teks hero kiri agar berdampingan rapi dengan slider kanan
         if (!heroContainer.querySelector('.hero-left-content')) {
           const leftWrap = document.createElement('div');
           leftWrap.className = 'hero-left-content';
@@ -162,14 +158,12 @@
           heroContainer.appendChild(leftWrap);
         }
 
-        // Hindari duplikasi jika slider sudah dibangun untuk jumlah card yang sama
         const existingSlider = heroContainer.querySelector('.hero-program-slider');
         if (existingSlider && existingSlider.dataset.count === String(sourceCards.length)) {
           return;
         }
         if (existingSlider) existingSlider.remove();
 
-        // Buat container slider di sisi kanan
         const sliderBox = document.createElement('div');
         sliderBox.className = 'hero-program-slider animate-up';
         sliderBox.dataset.count = String(sourceCards.length);
@@ -187,7 +181,6 @@
 
         sliderBox.appendChild(track);
 
-        // Jika program lebih dari 1, aktifkan tombol panah, dots, dan auto-slide
         if (sourceCards.length > 1) {
           const prevBtn = document.createElement('button');
           prevBtn.className = 'hero-slider-nav hero-slider-prev';
@@ -235,6 +228,458 @@
       const observer = new MutationObserver(buildHeroProgramSlider);
       observer.observe(document.body, { childList: true, subtree: true });
       window.addEventListener('DOMContentLoaded', buildHeroProgramSlider);
+    })();
+  </script>
+
+  <!-- Custom Donation Page (Adaptasi AksiAmal.id untuk Masjid Besar Al Mukarromah) -->
+  <script>
+    (function () {
+      const QRIS_IMG_URL = 'https://drive.google.com/thumbnail?id=13WDpNiPMeTIjBG9YZe0AM933PdtptseF&sz=w1000';
+      const BANK_NAME = 'Bank Jateng Syariah';
+      const BANK_REK = '6172014253';
+      const BANK_AN = 'KL LAZISMU Masjid Al-Mukarromah';
+      const WA_NUMBER = '6285129968985';
+
+      let cachedPrograms = [];
+
+      async function fetchProgramsForSelect() {
+        if (cachedPrograms.length > 0) return cachedPrograms;
+        try {
+          if (window.CONFIG && window.CONFIG.API_URL) {
+            const sep = window.CONFIG.API_URL.includes('?') ? '&' : '?';
+            const res = await fetch(window.CONFIG.API_URL + sep + 'action=getPrograms');
+            const json = await res.json();
+            const list = Array.isArray(json) ? json : (json.data || []);
+            if (list.length > 0) {
+              cachedPrograms = list;
+              return list;
+            }
+          }
+        } catch (e) {}
+        return [
+          { judul: 'Infaq Operasional & Kemakmuran Masjid' },
+          { judul: 'Kajian Subuh & Sarapan Gratis Jamaah' },
+          { judul: 'Zakat Maal / Fitrah & Shodaqoh' }
+        ];
+      }
+
+      function isDonasiRoute() {
+        const p = window.location.pathname.replace(/\/+$/, '');
+        return p.endsWith('/donasi');
+      }
+
+      function renderCustomDonasiPage() {
+        const mainEl = document.querySelector('.main-content') || document.querySelector('main');
+        if (!mainEl) return;
+
+        if (!isDonasiRoute()) {
+          const existing = document.getElementById('custom-donasi-masjid');
+          if (existing) existing.remove();
+          Array.from(mainEl.children).forEach(el => {
+            if (el.dataset.hiddenByDonasi === '1') {
+              el.style.display = '';
+              delete el.dataset.hiddenByDonasi;
+            }
+          });
+          return;
+        }
+
+        // Sembunyikan konten bawaan rute /donasi agar digantikan desain baru
+        Array.from(mainEl.children).forEach(el => {
+          if (el.id !== 'custom-donasi-masjid' && el.style.display !== 'none') {
+            el.style.display = 'none';
+            el.dataset.hiddenByDonasi = '1';
+          }
+        });
+
+        if (document.getElementById('custom-donasi-masjid')) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.id = 'custom-donasi-masjid';
+        wrapper.innerHTML = `
+          <section class="donasi-aa-banner">
+            <div class="container text-center">
+              <span class="hero-badge"><i class="fas fa-hand-holding-heart"></i> ZAKAT, INFAQ & SHODAQOH</span>
+              <h1 class="hero-title mx-auto" style="max-width:720px;">Mulai Donasi Kebaikan</h1>
+              <p class="hero-subtitle mx-auto mb-0">Salurkan Zakat, Infaq, dan Shodaqoh terbaik Anda melalui Masjid Besar Al Mukarromah Karanganyar</p>
+            </div>
+          </section>
+
+          <div class="donasi-aa-wrapper">
+            <div class="container" style="max-width: 720px;">
+
+              <!-- Step Indicator 4 Tahap -->
+              <div class="aa-step-indicator">
+                <div class="aa-step-item">
+                  <div class="aa-step-circle completed" id="aa-step1-circle"><i class="fas fa-check"></i></div>
+                  <span class="aa-step-label completed" id="aa-step1-label">Program</span>
+                </div>
+                <div class="aa-step-connector done" id="aa-conn-1"></div>
+                <div class="aa-step-item">
+                  <div class="aa-step-circle inactive" id="aa-step2-circle">2</div>
+                  <span class="aa-step-label" id="aa-step2-label">Nominal</span>
+                </div>
+                <div class="aa-step-connector" id="aa-conn-2"></div>
+                <div class="aa-step-item">
+                  <div class="aa-step-circle inactive" id="aa-step3-circle">3</div>
+                  <span class="aa-step-label" id="aa-step3-label">Data Diri</span>
+                </div>
+                <div class="aa-step-connector" id="aa-conn-3"></div>
+                <div class="aa-step-item">
+                  <div class="aa-step-circle inactive" id="aa-step4-circle"><i class="fas fa-qrcode"></i></div>
+                  <span class="aa-step-label" id="aa-step4-label">Bayar</span>
+                </div>
+              </div>
+
+              <form id="aa-donation-form">
+                <!-- Card 1: Pilih Program -->
+                <div class="aa-form-card">
+                  <div class="aa-section-header">
+                    <div class="aa-section-icon"><i class="fas fa-heart"></i></div>
+                    <div>
+                      <div class="aa-section-title">Pilih Program</div>
+                      <div class="aa-section-subtitle">Program kebaikan Masjid Besar Al Mukarromah</div>
+                    </div>
+                  </div>
+                  <select id="aa-program-select" class="aa-form-select" required>
+                    <option value="Infaq Operasional & Kemakmuran Masjid">Infaq Operasional & Kemakmuran Masjid</option>
+                    <option value="Kajian Subuh & Sarapan Gratis Jamaah">Kajian Subuh & Sarapan Gratis Jamaah</option>
+                    <option value="Zakat Maal / Fitrah & Shodaqoh">Zakat Maal / Fitrah & Shodaqoh</option>
+                  </select>
+                </div>
+
+                <!-- Card 2: Nominal Donasi -->
+                <div class="aa-form-card">
+                  <div class="aa-section-header">
+                    <div class="aa-section-icon"><i class="fas fa-wallet"></i></div>
+                    <div>
+                      <div class="aa-section-title">Nominal Donasi</div>
+                      <div class="aa-section-subtitle">Pilih paket nominal cepat atau ketik jumlah donasi Anda</div>
+                    </div>
+                  </div>
+
+                  <div class="aa-amount-grid">
+                    <button type="button" class="aa-amount-btn" data-amount="25000">Rp 25K<span>Dua Puluh Lima Ribu</span></button>
+                    <button type="button" class="aa-amount-btn" data-amount="50000">Rp 50K<span>Lima Puluh Ribu</span></button>
+                    <button type="button" class="aa-amount-btn" data-amount="100000">Rp 100K<span>Seratus Ribu</span></button>
+                    <button type="button" class="aa-amount-btn" data-amount="250000">Rp 250K<span>Dua Ratus Lima Puluh Ribu</span></button>
+                    <button type="button" class="aa-amount-btn" data-amount="500000">Rp 500K<span>Lima Ratus Ribu</span></button>
+                    <button type="button" class="aa-amount-btn" data-amount="1000000">Rp 1 Juta<span>Satu Juta Rupiah</span></button>
+                    <button type="button" class="aa-amount-btn" data-amount="2500000">Rp 2,5 Juta<span>Dua Setengah Juta</span></button>
+                    <button type="button" class="aa-amount-btn" data-amount="5000000">Rp 5 Juta<span>Lima Juta Rupiah</span></button>
+                  </div>
+
+                  <label class="aa-form-label">Nominal Lain <span class="text-muted fw-normal">(min. Rp 10.000)</span></label>
+                  <div class="aa-nominal-wrap">
+                    <span class="aa-nominal-prefix">Rp</span>
+                    <input type="number" id="aa-nominal-input" class="aa-nominal-input" placeholder="0" min="10000" required />
+                  </div>
+                  <div class="aa-nominal-display" id="aa-nominal-formatted">Masukkan jumlah donasi</div>
+                </div>
+
+                <!-- Card 3: Data Donatur -->
+                <div class="aa-form-card">
+                  <div class="aa-section-header">
+                    <div class="aa-section-icon"><i class="fas fa-user"></i></div>
+                    <div>
+                      <div class="aa-section-title">Data Donatur</div>
+                      <div class="aa-section-subtitle">Informasi donatur untuk pencatatan & doa bersama</div>
+                    </div>
+                  </div>
+
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="aa-form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                      <input type="text" id="aa-nama" class="aa-form-input" placeholder="Masukkan nama lengkap" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="aa-form-label">No. WhatsApp <span class="text-danger">*</span></label>
+                      <input type="tel" id="aa-wa" class="aa-form-input" placeholder="08xx xxxx xxxx" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="aa-form-label">Email <span class="text-muted fw-normal">(Opsional)</span></label>
+                      <input type="email" id="aa-email" class="aa-form-input" placeholder="contoh@gmail.com" />
+                    </div>
+                    <div class="col-md-6 d-flex align-items-stretch">
+                      <label class="aa-anon-toggle w-100" for="aa-anonim">
+                        <input type="checkbox" id="aa-anonim" />
+                        <div>
+                          <div class="fw-bold" style="font-size:.9rem;">Donasi Anonim (Hamba Allah)</div>
+                          <div class="text-muted" style="font-size:.75rem;">Nama tidak ditampilkan ke publik</div>
+                        </div>
+                      </label>
+                    </div>
+                    <div class="col-12">
+                      <label class="aa-form-label">Pesan / Doa <span class="text-muted fw-normal">(Opsional)</span></label>
+                      <textarea id="aa-pesan" class="aa-form-textarea" placeholder="Tuliskan doa atau hajat tulus Anda untuk diaminkan bersama..."></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 4: Ringkasan & Metode Pembayaran QRIS / Bank Jateng Syariah -->
+                <div class="aa-form-card">
+                  <div class="aa-summary-inline" id="aa-summary-bar" style="display:none;">
+                    <div>
+                      <div style="font-size:.82rem;opacity:.9;">Total Donasi Anda</div>
+                      <div style="font-size:1.35rem;font-weight:800;" id="aa-summary-amount">Rp 0</div>
+                    </div>
+                    <i class="fas fa-hand-holding-heart fa-lg"></i>
+                  </div>
+
+                  <button type="submit" class="aa-submit-btn">
+                    <i class="fas fa-qrcode"></i>
+                    <span>Tampilkan QRIS & Rekening Pembayaran</span>
+                    <i class="fas fa-arrow-right"></i>
+                  </button>
+
+                  <div class="aa-trust-badges">
+                    <span><i class="fas fa-qrcode text-success"></i> QRIS Nasional Resmi</span>
+                    <span><i class="fas fa-university text-primary"></i> Bank Jateng Syariah</span>
+                    <span><i class="fab fa-whatsapp text-success"></i> Konfirmasi Langsung Takmir</span>
+                  </div>
+                </div>
+              </form>
+
+              <!-- Panel Instruksi Pembayaran QRIS & Transfer Bank Jateng Syariah -->
+              <div class="aa-form-card mt-4" id="aa-payment-result" style="display:none;">
+                <div class="text-center mb-3">
+                  <span class="badge-kategori mb-2"><i class="fas fa-check-circle me-1"></i> SIAP DITRANSFER</span>
+                  <h4 class="fw-bold mb-1">Selesaikan Pembayaran Donasi</h4>
+                  <p class="text-muted small mb-0" id="aa-pay-subtitle">Silakan scan QRIS atau transfer ke rekening resmi masjid di bawah ini</p>
+                </div>
+
+                <div class="aa-pay-summary-box mb-4">
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted small">Program:</span>
+                    <span class="fw-bold small text-end" id="aa-res-program">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted small">Donatur:</span>
+                    <span class="fw-bold small" id="aa-res-nama">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between pt-2 mt-2 border-top">
+                    <span class="fw-bold">Nominal Donasi:</span>
+                    <span class="fw-bolder fs-5" style="color:var(--primary);" id="aa-res-nominal">Rp 0</span>
+                  </div>
+                </div>
+
+                <div class="row g-4 align-items-stretch">
+                  <!-- Kolom 1: QRIS -->
+                  <div class="col-md-6">
+                    <div class="aa-pay-method-box text-center h-100">
+                      <div class="fw-bold mb-1" style="color:var(--primary);"><i class="fas fa-qrcode me-1"></i> Scan QRIS Masjid</div>
+                      <div class="small text-muted mb-2">Mendukung GoPay, OVO, DANA, ShopeePay, LinkAja & Mobile Banking</div>
+                      <div class="aa-qris-frame mx-auto my-2">
+                        <img src="${QRIS_IMG_URL}" alt="QRIS LAZISMU MSJD AL MUKARROMAH KRA" />
+                      </div>
+                      <div class="fw-bold small mt-2">LAZISMU MSJD AL MUKARROMAH KRA</div>
+                      <div class="text-muted" style="font-size:.72rem;">NMID: ID1025403378843</div>
+                      <a href="${QRIS_IMG_URL}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-masjid mt-2">
+                        <i class="fas fa-expand me-1"></i> Perbesar / Unduh QRIS
+                      </a>
+                    </div>
+                  </div>
+
+                  <!-- Kolom 2: Transfer Bank Jateng Syariah -->
+                  <div class="col-md-6">
+                    <div class="aa-pay-method-box d-flex flex-column justify-content-between h-100">
+                      <div>
+                        <div class="fw-bold mb-1" style="color:var(--primary);"><i class="fas fa-university me-1"></i> Transfer Bank Syariah</div>
+                        <div class="small text-muted mb-3">Transfer langsung melalui ATM, M-Banking, atau Teller</div>
+
+                        <div class="aa-bank-card">
+                          <div class="small text-uppercase fw-bold opacity-75">Bank Tujuan</div>
+                          <div class="fs-5 fw-bolder mb-2">${BANK_NAME}</div>
+
+                          <div class="small text-uppercase fw-bold opacity-75">Nomor Rekening</div>
+                          <div class="d-flex align-items-center justify-content-between bg-white text-dark rounded-3 px-3 py-2 my-1">
+                            <span class="fw-bolder fs-5 tracking-wider" id="aa-rek-number">${BANK_REK}</span>
+                            <button type="button" class="btn btn-sm btn-success fw-bold" id="aa-copy-rek">
+                              <i class="fas fa-copy me-1"></i> Salin
+                            </button>
+                          </div>
+
+                          <div class="small mt-2">Atas Nama:<br><strong>${BANK_AN}</strong></div>
+                        </div>
+                      </div>
+
+                      <div class="mt-3">
+                        <a href="#" target="_blank" rel="noopener" id="aa-wa-confirm-btn" class="aa-submit-btn text-decoration-none" style="background:linear-gradient(135deg,#25D366,#128C7E);">
+                          <i class="fab fa-whatsapp fs-5"></i>
+                          <span>Konfirmasi Bukti Transfer via WA</span>
+                        </a>
+                        <div class="text-center text-muted mt-2" style="font-size:.75rem;">
+                          Admin Takmir: <strong>0851-2996-8985</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        `;
+
+        mainEl.appendChild(wrapper);
+
+        // Isi dropdown program secara dinamis dari API
+        fetchProgramsForSelect().then(programs => {
+          const select = document.getElementById('aa-program-select');
+          if (!select || !programs.length) return;
+          const dynamicOptions = programs
+            .map(p => p.judul || p.title || p.nama_program)
+            .filter(Boolean);
+          if (dynamicOptions.length > 0) {
+            select.innerHTML = dynamicOptions
+              .map(title => `<option value="${title}">${title}</option>`)
+              .join('') +
+              `<option value="Infaq Operasional & Kemakmuran Masjid">Infaq Operasional & Kemakmuran Masjid</option>
+               <option value="Zakat Maal / Fitrah & Shodaqoh">Zakat Maal / Fitrah & Shodaqoh</option>`;
+          }
+        });
+
+        // Interaktivitas Form
+        const amountBtns = wrapper.querySelectorAll('.aa-amount-btn');
+        const nominalInput = document.getElementById('aa-nominal-input');
+        const nominalFormatted = document.getElementById('aa-nominal-formatted');
+        const summaryBar = document.getElementById('aa-summary-bar');
+        const summaryAmount = document.getElementById('aa-summary-amount');
+        const namaInput = document.getElementById('aa-nama');
+        const waInput = document.getElementById('aa-wa');
+
+        function formatRupiahFull(num) {
+          if (!num || isNaN(num)) return 'Masukkan jumlah donasi';
+          return 'Rp ' + parseInt(num, 10).toLocaleString('id-ID');
+        }
+
+        function updateStepIndicators() {
+          const nomVal = parseInt(nominalInput.value, 10) || 0;
+          const s2c = document.getElementById('aa-step2-circle');
+          const s2l = document.getElementById('aa-step2-label');
+          const c1 = document.getElementById('aa-conn-1');
+          if (nomVal >= 10000) {
+            s2c.className = 'aa-step-circle completed';
+            s2c.innerHTML = '<i class="fas fa-check"></i>';
+            s2l.className = 'aa-step-label completed';
+            c1.className = 'aa-step-connector done';
+          } else {
+            s2c.className = 'aa-step-circle inactive';
+            s2c.textContent = '2';
+            s2l.className = 'aa-step-label';
+            c1.className = 'aa-step-connector';
+          }
+
+          const s3c = document.getElementById('aa-step3-circle');
+          const s3l = document.getElementById('aa-step3-label');
+          const c2 = document.getElementById('aa-conn-2');
+          if (namaInput.value.trim().length >= 2 && waInput.value.trim().length >= 8) {
+            s3c.className = 'aa-step-circle completed';
+            s3c.innerHTML = '<i class="fas fa-check"></i>';
+            s3l.className = 'aa-step-label completed';
+            c2.className = 'aa-step-connector done';
+          } else {
+            s3c.className = 'aa-step-circle inactive';
+            s3c.textContent = '3';
+            s3l.className = 'aa-step-label';
+            c2.className = 'aa-step-connector';
+          }
+        }
+
+        amountBtns.forEach(btn => {
+          btn.addEventListener('click', function () {
+            amountBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const val = parseInt(this.dataset.amount, 10);
+            nominalInput.value = val;
+            nominalFormatted.textContent = formatRupiahFull(val);
+            nominalFormatted.classList.add('highlight');
+            summaryAmount.textContent = formatRupiahFull(val);
+            summaryBar.style.display = 'flex';
+            updateStepIndicators();
+          });
+        });
+
+        nominalInput.addEventListener('input', function () {
+          const val = parseInt(this.value, 10) || 0;
+          amountBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.amount, 10) === val));
+          nominalFormatted.textContent = val > 0 ? formatRupiahFull(val) : 'Masukkan jumlah donasi';
+          nominalFormatted.classList.toggle('highlight', val >= 10000);
+          summaryAmount.textContent = formatRupiahFull(val);
+          summaryBar.style.display = val >= 10000 ? 'flex' : 'none';
+          updateStepIndicators();
+        });
+
+        namaInput.addEventListener('input', updateStepIndicators);
+        waInput.addEventListener('input', updateStepIndicators);
+
+        // Tombol Salin Rekening
+        document.getElementById('aa-copy-rek').addEventListener('click', function () {
+          navigator.clipboard.writeText(BANK_REK).then(() => {
+            const orig = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-check me-1"></i> Tersalin!';
+            setTimeout(() => { this.innerHTML = orig; }, 2000);
+          });
+        });
+
+        // Submit Form -> Tampilkan QRIS & Rekening Bank Jateng Syariah
+        document.getElementById('aa-donation-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const program = document.getElementById('aa-program-select').value;
+          const nominal = parseInt(nominalInput.value, 10) || 0;
+          const isAnon = document.getElementById('aa-anonim').checked;
+          const nama = isAnon ? 'Hamba Allah' : namaInput.value.trim();
+          const wa = waInput.value.trim();
+          const email = document.getElementById('aa-email').value.trim();
+          const pesan = document.getElementById('aa-pesan').value.trim();
+
+          if (nominal < 10000) {
+            alert('Minimal donasi adalah Rp 10.000');
+            return;
+          }
+
+          // Tandai Step 4 Selesai
+          const s4c = document.getElementById('aa-step4-circle');
+          const s4l = document.getElementById('aa-step4-label');
+          const c3 = document.getElementById('aa-conn-3');
+          s4c.className = 'aa-step-circle completed';
+          s4l.className = 'aa-step-label completed';
+          c3.className = 'aa-step-connector done';
+
+          // Isi Ringkasan Pembayaran
+          document.getElementById('aa-res-program').textContent = program;
+          document.getElementById('aa-res-nama').textContent = nama;
+          document.getElementById('aa-res-nominal').textContent = formatRupiahFull(nominal);
+
+          // Susun Pesan Konfirmasi WhatsApp
+          const waText =
+            `Assalamu'alaikum Admin Masjid Besar Al Mukarromah,\n\n` +
+            `Saya ingin mengonfirmasi donasi dengan rincian berikut:\n` +
+            `• *Program:* ${program}\n` +
+            `• *Nama Donatur:* ${nama}\n` +
+            `• *No. WA:* ${wa}\n` +
+            (email ? `• *Email:* ${email}\n` : '') +
+            `• *Nominal:* ${formatRupiahFull(nominal)}\n` +
+            `• *Metode:* QRIS / Transfer Bank Jateng Syariah (${BANK_REK})\n` +
+            (pesan ? `• *Doa/Pesan:* "${pesan}"\n` : '') +
+            `\nBerikut saya lampirkan bukti transfernya. Jazakumullah khairan katsiran.`;
+
+          document.getElementById('aa-wa-confirm-btn').href =
+            `https://api.whatsapp.com/send?phone=${WA_NUMBER}&text=${encodeURIComponent(waText)}`;
+
+          const payBox = document.getElementById('aa-payment-result');
+          payBox.style.display = 'block';
+          payBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      const observer = new MutationObserver(renderCustomDonasiPage);
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('popstate', renderCustomDonasiPage);
+      document.addEventListener('click', function () {
+        setTimeout(renderCustomDonasiPage, 60);
+      });
+      window.addEventListener('DOMContentLoaded', renderCustomDonasiPage);
     })();
   </script>
 </body>

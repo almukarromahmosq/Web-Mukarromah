@@ -231,7 +231,7 @@
     })();
   </script>
 
-  <!-- Custom Donation Page (Adaptasi AksiAmal.id untuk Masjid Besar Al Mukarromah) -->
+  <!-- Custom Donation Page (Dinamis dari ID Program Menu Program) -->
   <script>
     (function () {
       const QRIS_IMG_URL = 'https://drive.google.com/thumbnail?id=13WDpNiPMeTIjBG9YZe0AM933PdtptseF&sz=w1000';
@@ -240,27 +240,54 @@
       const BANK_AN = 'KL LAZISMU Masjid Al-Mukarromah';
       const WA_NUMBER = '6285129968985';
 
-      let cachedPrograms = [];
+      let cachedPrograms = null;
 
-      async function fetchProgramsForSelect() {
-        if (cachedPrograms.length > 0) return cachedPrograms;
-        try {
-          if (window.CONFIG && window.CONFIG.API_URL) {
-            const sep = window.CONFIG.API_URL.includes('?') ? '&' : '?';
-            const res = await fetch(window.CONFIG.API_URL + sep + 'action=getPrograms');
-            const json = await res.json();
-            const list = Array.isArray(json) ? json : (json.data || []);
-            if (list.length > 0) {
-              cachedPrograms = list;
-              return list;
-            }
+      async function fetchProgramsFromAPI() {
+        if (cachedPrograms && cachedPrograms.length > 0) return cachedPrograms;
+
+        // Coba ambil dari berbagai kemungkinan endpoint API GAS Anda
+        const apiUrl = (window.CONFIG && window.CONFIG.API_URL) || window.API_URL || '';
+        if (apiUrl) {
+          const actions = ['getPrograms', 'programs', 'getAllPrograms'];
+          for (const act of actions) {
+            try {
+              const sep = apiUrl.includes('?') ? '&' : '?';
+              const res = await fetch(apiUrl + sep + 'action=' + act);
+              const json = await res.json();
+              const list = Array.isArray(json)
+                ? json
+                : (json.data || json.programs || json.items || []);
+              if (Array.isArray(list) && list.length > 0) {
+                cachedPrograms = list;
+                return list;
+              }
+            } catch (e) {}
           }
-        } catch (e) {}
-        return [
-          { judul: 'Infaq Operasional & Kemakmuran Masjid' },
-          { judul: 'Kajian Subuh & Sarapan Gratis Jamaah' },
-          { judul: 'Zakat Maal / Fitrah & Shodaqoh' }
-        ];
+        }
+
+        // Fallback: ambil langsung dari card program yang sudah dirender di halaman jika API belum merespons
+        const domCards = Array.from(document.querySelectorAll('.program-card')).filter(
+          (el) => !el.closest('.hero-program-slider')
+        );
+        if (domCards.length > 0) {
+          return domCards.map((card, i) => {
+            const titleEl = card.querySelector('h5, h6, .card-title');
+            const linkEl = card.querySelector('a[href]');
+            let extractedId = 'PRG-' + (i + 1);
+            if (linkEl) {
+              const href = linkEl.getAttribute('href') || '';
+              const match = href.match(/\/program\/([^/?#]+)/i) || href.match(/[?&]id=([^&]+)/i);
+              if (match && match[1]) extractedId = decodeURIComponent(match[1]);
+            }
+            return {
+              id: extractedId,
+              judul: titleEl ? titleEl.textContent.trim() : 'Program Masjid #' + (i + 1),
+              status: 'Aktif'
+            };
+          });
+        }
+
+        return [];
       }
 
       function isDonasiRoute() {
@@ -284,7 +311,7 @@
           return;
         }
 
-        // Sembunyikan konten bawaan rute /donasi agar digantikan desain baru
+        // Sembunyikan konten bawaan rute /donasi
         Array.from(mainEl.children).forEach(el => {
           if (el.id !== 'custom-donasi-masjid' && el.style.display !== 'none') {
             el.style.display = 'none';
@@ -332,19 +359,17 @@
               </div>
 
               <form id="aa-donation-form">
-                <!-- Card 1: Pilih Program -->
+                <!-- Card 1: Pilih Program (Mengambil ID & Judul dari Menu Program) -->
                 <div class="aa-form-card">
                   <div class="aa-section-header">
                     <div class="aa-section-icon"><i class="fas fa-heart"></i></div>
                     <div>
                       <div class="aa-section-title">Pilih Program</div>
-                      <div class="aa-section-subtitle">Program kebaikan Masjid Besar Al Mukarromah</div>
+                      <div class="aa-section-subtitle">Program resmi yang terdaftar di Masjid Besar Al Mukarromah</div>
                     </div>
                   </div>
-                  <select id="aa-program-select" class="aa-form-select" required>
-                    <option value="Infaq Operasional & Kemakmuran Masjid">Infaq Operasional & Kemakmuran Masjid</option>
-                    <option value="Kajian Subuh & Sarapan Gratis Jamaah">Kajian Subuh & Sarapan Gratis Jamaah</option>
-                    <option value="Zakat Maal / Fitrah & Shodaqoh">Zakat Maal / Fitrah & Shodaqoh</option>
+                  <select id="aa-program-select" name="program_id" class="aa-form-select" required>
+                    <option value="">Memuat daftar program masjid...</option>
                   </select>
                 </div>
 
@@ -445,12 +470,16 @@
                 <div class="text-center mb-3">
                   <span class="badge-kategori mb-2"><i class="fas fa-check-circle me-1"></i> SIAP DITRANSFER</span>
                   <h4 class="fw-bold mb-1">Selesaikan Pembayaran Donasi</h4>
-                  <p class="text-muted small mb-0" id="aa-pay-subtitle">Silakan scan QRIS atau transfer ke rekening resmi masjid di bawah ini</p>
+                  <p class="text-muted small mb-0">Silakan scan QRIS atau transfer ke rekening resmi masjid di bawah ini</p>
                 </div>
 
                 <div class="aa-pay-summary-box mb-4">
                   <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted small">Program:</span>
+                    <span class="text-muted small">ID Program:</span>
+                    <span class="fw-bold small font-monospace" id="aa-res-program-id">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted small">Nama Program:</span>
                     <span class="fw-bold small text-end" id="aa-res-program">-</span>
                   </div>
                   <div class="d-flex justify-content-between mb-1">
@@ -523,19 +552,34 @@
 
         mainEl.appendChild(wrapper);
 
-        // Isi dropdown program secara dinamis dari API
-        fetchProgramsForSelect().then(programs => {
+        // Isi dropdown murni dari daftar program di menu Program beserta ID aslinya
+        fetchProgramsFromAPI().then(programs => {
           const select = document.getElementById('aa-program-select');
-          if (!select || !programs.length) return;
-          const dynamicOptions = programs
-            .map(p => p.judul || p.title || p.nama_program)
-            .filter(Boolean);
-          if (dynamicOptions.length > 0) {
-            select.innerHTML = dynamicOptions
-              .map(title => `<option value="${title}">${title}</option>`)
-              .join('') +
-              `<option value="Infaq Operasional & Kemakmuran Masjid">Infaq Operasional & Kemakmuran Masjid</option>
-               <option value="Zakat Maal / Fitrah & Shodaqoh">Zakat Maal / Fitrah & Shodaqoh</option>`;
+          if (!select) return;
+
+          // Filter program aktif (jika field status tersedia)
+          const activePrograms = programs.filter(p => {
+            const st = String(p.status || 'aktif').toLowerCase();
+            return st !== 'close' && st !== 'closed' && st !== 'nonaktif' && st !== 'selesai';
+          });
+
+          const listToRender = activePrograms.length > 0 ? activePrograms : programs;
+
+          if (listToRender.length > 0) {
+            select.innerHTML = listToRender.map((p, idx) => {
+              const progId = p.id || p.ID || p.program_id || p.kode || ('PRG-' + (idx + 1));
+              const progTitle = p.judul || p.title || p.nama_program || p.nama || ('Program #' + (idx + 1));
+              return `<option value="${progId}" data-title="${progTitle}">${progTitle}</option>`;
+            }).join('');
+
+            // Jika URL memiliki ?program=ID atau ?id=ID, otomatis pilih program tersebut
+            const urlParams = new URLSearchParams(window.location.search);
+            const preselectId = urlParams.get('program') || urlParams.get('program_id') || urlParams.get('id');
+            if (preselectId) {
+              select.value = preselectId;
+            }
+          } else {
+            select.innerHTML = `<option value="UMUM" data-title="Infaq Operasional Masjid">Infaq Operasional Masjid</option>`;
           }
         });
 
@@ -625,7 +669,11 @@
         // Submit Form -> Tampilkan QRIS & Rekening Bank Jateng Syariah
         document.getElementById('aa-donation-form').addEventListener('submit', function (e) {
           e.preventDefault();
-          const program = document.getElementById('aa-program-select').value;
+          const selectEl = document.getElementById('aa-program-select');
+          const selectedOpt = selectEl.options[selectEl.selectedIndex];
+          const programId = selectEl.value;
+          const programTitle = selectedOpt ? (selectedOpt.dataset.title || selectedOpt.textContent.trim()) : programId;
+
           const nominal = parseInt(nominalInput.value, 10) || 0;
           const isAnon = document.getElementById('aa-anonim').checked;
           const nama = isAnon ? 'Hamba Allah' : namaInput.value.trim();
@@ -646,16 +694,18 @@
           s4l.className = 'aa-step-label completed';
           c3.className = 'aa-step-connector done';
 
-          // Isi Ringkasan Pembayaran
-          document.getElementById('aa-res-program').textContent = program;
+          // Isi Ringkasan Pembayaran (ID Program + Nama Program)
+          document.getElementById('aa-res-program-id').textContent = programId;
+          document.getElementById('aa-res-program').textContent = programTitle;
           document.getElementById('aa-res-nama').textContent = nama;
           document.getElementById('aa-res-nominal').textContent = formatRupiahFull(nominal);
 
-          // Susun Pesan Konfirmasi WhatsApp
+          // Susun Pesan Konfirmasi WhatsApp lengkap dengan ID Program
           const waText =
             `Assalamu'alaikum Admin Masjid Besar Al Mukarromah,\n\n` +
             `Saya ingin mengonfirmasi donasi dengan rincian berikut:\n` +
-            `• *Program:* ${program}\n` +
+            `• *ID Program:* ${programId}\n` +
+            `• *Program:* ${programTitle}\n` +
             `• *Nama Donatur:* ${nama}\n` +
             `• *No. WA:* ${wa}\n` +
             (email ? `• *Email:* ${email}\n` : '') +

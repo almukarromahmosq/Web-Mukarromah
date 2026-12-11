@@ -102,6 +102,38 @@
       document.addEventListener('DOMContentLoaded', fixLinks);
     })();
   </script>
+  <script>
+  (function () {
+    function highlightActiveMenu() {
+      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      const navLinks = document.querySelectorAll('.navbar-masjid .nav-link, .navbar-links .nav-link, .navbar .nav-link');
+
+      navLinks.forEach(function (link) {
+        try {
+          const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+          if (linkPath === currentPath) {
+            link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
+          } else {
+            link.classList.remove('active');
+            link.removeAttribute('aria-current');
+          }
+        } catch (e) {}
+      });
+    }
+
+    // Pantau perubahan DOM saat halaman SPA berpindah menu
+    const observer = new MutationObserver(highlightActiveMenu);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // Pantau navigasi browser (Back/Forward & klik menu)
+    window.addEventListener('popstate', highlightActiveMenu);
+    document.addEventListener('click', function () {
+      setTimeout(highlightActiveMenu, 50);
+    });
+    window.addEventListener('DOMContentLoaded', highlightActiveMenu);
+  })();
+</script>
 </body>
 
 </html>

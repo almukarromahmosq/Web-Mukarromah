@@ -102,38 +102,141 @@
       document.addEventListener('DOMContentLoaded', fixLinks);
     })();
   </script>
+
+  <!-- Highlight Active Navbar Menu -->
   <script>
-  (function () {
-    function highlightActiveMenu() {
-      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
-      const navLinks = document.querySelectorAll('.navbar-masjid .nav-link, .navbar-links .nav-link, .navbar .nav-link');
+    (function () {
+      function highlightActiveMenu() {
+        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        const navLinks = document.querySelectorAll('.navbar-masjid .nav-link, .navbar-links .nav-link, .navbar .nav-link');
 
-      navLinks.forEach(function (link) {
-        try {
-          const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
-          if (linkPath === currentPath) {
-            link.classList.add('active');
-            link.setAttribute('aria-current', 'page');
-          } else {
-            link.classList.remove('active');
-            link.removeAttribute('aria-current');
-          }
-        } catch (e) {}
+        navLinks.forEach(function (link) {
+          try {
+            const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+            if (linkPath === currentPath) {
+              link.classList.add('active');
+              link.setAttribute('aria-current', 'page');
+            } else {
+              link.classList.remove('active');
+              link.removeAttribute('aria-current');
+            }
+          } catch (e) {}
+        });
+      }
+
+      const observer = new MutationObserver(highlightActiveMenu);
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      window.addEventListener('popstate', highlightActiveMenu);
+      document.addEventListener('click', function () {
+        setTimeout(highlightActiveMenu, 50);
       });
-    }
+      window.addEventListener('DOMContentLoaded', highlightActiveMenu);
+    })();
+  </script>
 
-    // Pantau perubahan DOM saat halaman SPA berpindah menu
-    const observer = new MutationObserver(highlightActiveMenu);
-    observer.observe(document.body, { childList: true, subtree: true });
+  <!-- Hero Program Slideshow (Right Side) -->
+  <script>
+    (function () {
+      let slideIndex = 0;
+      let slideTimer = null;
 
-    // Pantau navigasi browser (Back/Forward & klik menu)
-    window.addEventListener('popstate', highlightActiveMenu);
-    document.addEventListener('click', function () {
-      setTimeout(highlightActiveMenu, 50);
-    });
-    window.addEventListener('DOMContentLoaded', highlightActiveMenu);
-  })();
-</script>
+      function buildHeroProgramSlider() {
+        const heroContainer = document.querySelector('.hero-section .container');
+        if (!heroContainer) return;
+
+        // Ambil semua card program yang dirender di halaman Beranda
+        const sourceCards = Array.from(document.querySelectorAll('.program-card')).filter(
+          (el) => !el.closest('.hero-program-slider')
+        );
+
+        if (sourceCards.length === 0) return;
+
+        // Bungkus teks hero kiri agar berdampingan rapi dengan slider kanan
+        if (!heroContainer.querySelector('.hero-left-content')) {
+          const leftWrap = document.createElement('div');
+          leftWrap.className = 'hero-left-content';
+          while (heroContainer.firstChild) {
+            leftWrap.appendChild(heroContainer.firstChild);
+          }
+          heroContainer.appendChild(leftWrap);
+        }
+
+        // Hindari duplikasi jika slider sudah dibangun untuk jumlah card yang sama
+        const existingSlider = heroContainer.querySelector('.hero-program-slider');
+        if (existingSlider && existingSlider.dataset.count === String(sourceCards.length)) {
+          return;
+        }
+        if (existingSlider) existingSlider.remove();
+
+        // Buat container slider di sisi kanan
+        const sliderBox = document.createElement('div');
+        sliderBox.className = 'hero-program-slider animate-up';
+        sliderBox.dataset.count = String(sourceCards.length);
+
+        const track = document.createElement('div');
+        track.className = 'hero-slider-track';
+
+        sourceCards.forEach((card, idx) => {
+          const slide = document.createElement('div');
+          slide.className = 'hero-slide-item' + (idx === 0 ? ' active' : '');
+          const clonedCard = card.cloneNode(true);
+          slide.appendChild(clonedCard);
+          track.appendChild(slide);
+        });
+
+        sliderBox.appendChild(track);
+
+        // Jika program lebih dari 1, aktifkan tombol panah, dots, dan auto-slide
+        if (sourceCards.length > 1) {
+          const prevBtn = document.createElement('button');
+          prevBtn.className = 'hero-slider-nav hero-slider-prev';
+          prevBtn.innerHTML = '&#10094;';
+          prevBtn.title = 'Program Sebelumnya';
+
+          const nextBtn = document.createElement('button');
+          nextBtn.className = 'hero-slider-nav hero-slider-next';
+          nextBtn.innerHTML = '&#10095;';
+          nextBtn.title = 'Program Berikutnya';
+
+          const dotsWrap = document.createElement('div');
+          dotsWrap.className = 'hero-slider-dots';
+
+          sourceCards.forEach((_, idx) => {
+            const dot = document.createElement('button');
+            dot.className = 'hero-slider-dot' + (idx === 0 ? ' active' : '');
+            dot.addEventListener('click', () => goToSlide(idx));
+            dotsWrap.appendChild(dot);
+          });
+
+          function goToSlide(index) {
+            const slides = sliderBox.querySelectorAll('.hero-slide-item');
+            const dots = sliderBox.querySelectorAll('.hero-slider-dot');
+            if (!slides.length) return;
+            slideIndex = (index + slides.length) % slides.length;
+            slides.forEach((s, i) => s.classList.toggle('active', i === slideIndex));
+            dots.forEach((d, i) => d.classList.toggle('active', i === slideIndex));
+          }
+
+          prevBtn.addEventListener('click', () => goToSlide(slideIndex - 1));
+          nextBtn.addEventListener('click', () => goToSlide(slideIndex + 1));
+
+          sliderBox.appendChild(prevBtn);
+          sliderBox.appendChild(nextBtn);
+          sliderBox.appendChild(dotsWrap);
+
+          if (slideTimer) clearInterval(slideTimer);
+          slideTimer = setInterval(() => goToSlide(slideIndex + 1), 4500);
+        }
+
+        heroContainer.appendChild(sliderBox);
+      }
+
+      const observer = new MutationObserver(buildHeroProgramSlider);
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('DOMContentLoaded', buildHeroProgramSlider);
+    })();
+  </script>
 </body>
 
 </html>

@@ -112,7 +112,7 @@
         navLinks.forEach(function (link) {
           try {
             const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
-            if (linkPath === currentPath) {
+            if (linkPath === currentPath || (linkPath.endsWith('/program') && currentPath.includes('/program/'))) {
               link.classList.add('active');
               link.setAttribute('aria-current', 'page');
             } else {
@@ -144,7 +144,7 @@
         if (!heroContainer) return;
 
         const sourceCards = Array.from(document.querySelectorAll('.program-card')).filter(
-          (el) => !el.closest('.hero-program-slider')
+          (el) => !el.closest('.hero-program-slider') && !el.closest('#programDetailContent')
         );
 
         if (sourceCards.length === 0) return;
@@ -231,7 +231,240 @@
     })();
   </script>
 
-  <!-- Custom Donation Page (Dinamis dari ID Program Menu Program) -->
+  <!-- Upgrade Halaman Detail Program (/program/:id) ke Layout 2 Kolom AksiAmal.id -->
+  <script>
+    (function () {
+      function parseRupiahToInt(str) {
+        const cleaned = String(str || '').replace(/[^0-9]/g, '');
+        return parseInt(cleaned, 10) || 0;
+      }
+
+      function formatRupiah(num) {
+        return 'Rp ' + (parseInt(num, 10) || 0).toLocaleString('id-ID');
+      }
+
+      function getProgramIdFromUrl() {
+        const match = window.location.pathname.match(/\/program\/([^/?#]+)/i);
+        return match && match[1] ? decodeURIComponent(match[1]) : null;
+      }
+
+      function enhanceProgramDetailPage() {
+        const progId = getProgramIdFromUrl();
+        if (!progId) return;
+
+        const detailContainer = document.getElementById('programDetailContent');
+        if (!detailContainer) return;
+
+        // Tunggu sampai kartu utama program selesai dimuat oleh module JS
+        const origCard = detailContainer.querySelector(':scope > .program-card');
+        if (!origCard || detailContainer.dataset.enhancedId === progId) return;
+
+        const mainRow = detailContainer.closest('.row');
+        const mainCol = detailContainer.closest('.col-lg-8, .col-xl-9');
+        const oldSidebarCol = mainRow ? mainRow.querySelector('.col-lg-4, .col-xl-3') : null;
+
+        // Ekstrak data dari DOM yang sudah dirender modul B(s)
+        const imgEl = origCard.querySelector('img');
+        const imgSrc = imgEl ? imgEl.getAttribute('src') : '';
+        const titleEl = origCard.querySelector('h4');
+        const titleText = titleEl ? titleEl.textContent.trim() : 'Program Masjid';
+        const badgeEl = origCard.querySelector('.program-badge');
+        const isAktif = badgeEl ? badgeEl.textContent.trim().toLowerCase() === 'aktif' : true;
+        const descEl = origCard.querySelector('p.text-muted');
+        const descHtml = descEl ? descEl.innerHTML : '';
+
+        const statValues = origCard.querySelectorAll('.stat-card .stat-value');
+        const terkumpulStr = statValues[0] ? statValues[0].textContent.trim() : 'Rp 0';
+        const targetStr = statValues[1] ? statValues[1].textContent.trim() : 'Rp 0';
+        const persenStr = statValues[2] ? statValues[2].textContent.trim() : '0%';
+        const terkumpulNum = parseRupiahToInt(terkumpulStr);
+        const targetNum = parseRupiahToInt(targetStr);
+        const sisaNum = Math.max(0, targetNum - terkumpulNum);
+
+        // Kumpulkan tabel-tabel transparansi di bawah (Daftar Donatur, Mustahiq, Pengeluaran)
+        const extraSections = [];
+        let sibling = origCard.nextElementSibling;
+        while (sibling) {
+          // Lewati blok donasi-hero lama yang hanya menampilkan QRIS
+          if (!sibling.classList.contains('donasi-hero')) {
+            extraSections.push(sibling.outerHTML);
+          }
+          sibling = sibling.nextElementSibling;
+        }
+
+        // Perlebar kontainer utama menjadi 12 kolom penuh agar bisa dibagi 8 (kiri) + 4 (kanan sticky)
+        if (oldSidebarCol) oldSidebarCol.style.display = 'none';
+        if (mainCol) {
+          mainCol.classList.remove('col-lg-8', 'col-xl-9');
+          mainCol.classList.add('col-12');
+        }
+
+        const basePath = window.location.pathname.startsWith('/Web-Mukarromah') ? '/Web-Mukarromah' : '';
+        const defaultDonateHref = `${basePath}/donasi?program=${encodeURIComponent(progId)}`;
+
+        detailContainer.dataset.enhancedId = progId;
+        detailContainer.innerHTML = `
+          <div class="row g-4 align-items-start prog-show-layout">
+            <!-- Kolom Kiri: Gambar, Deskripsi, & Transparansi Donatur -->
+            <div class="col-lg-8">
+              ${imgSrc ? `
+                <div class="prog-show-banner mb-4">
+                  <img src="${imgSrc}" alt="${titleText}" referrerpolicy="no-referrer" />
+                </div>
+              ` : ''}
+
+              <div class="prog-show-card mb-4">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                  <span class="badge-kategori"><i class="fas fa-mosque me-1"></i> Program Masjid</span>
+                  <span class="program-badge ${isAktif ? 'aktif' : 'close'}">
+                    <i class="fas ${isAktif ? 'fa-check-circle' : 'fa-lock'} me-1"></i>${isAktif ? 'Aktif' : 'Selesai'}
+                  </span>
+                </div>
+
+                <h1 class="prog-show-title mb-3">${titleText}</h1>
+                <div class="prog-show-desc">${descHtml}</div>
+              </div>
+
+              <!-- Tabel Daftar Donatur, Mustahiq & Pengeluaran Bawaan Sistem -->
+              <div class="prog-show-card">
+                ${extraSections.join('')}
+              </div>
+            </div>
+
+            <!-- Kolom Kanan (Sticky): Kartu Donasi Sekarang & Detail Program ala AksiAmal.id -->
+            <div class="col-lg-4">
+              <div class="prog-show-sticky">
+
+                <!-- Card 1: Donasi Sekarang -->
+                <div class="prog-show-card mb-4">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="fw-bold mb-0">Donasi Sekarang</h5>
+                    <span class="program-badge ${isAktif ? 'aktif' : 'close'}">
+                      <i class="fas fa-check-circle me-1"></i>${isAktif ? 'Aktif' : 'Selesai'}
+                    </span>
+                  </div>
+
+                  <!-- Progress Bar -->
+                  <div class="mb-4">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                      <span>Terkumpul</span>
+                      <span class="fw-bold" style="color:var(--primary);">${persenStr}</span>
+                    </div>
+                    <div class="progress" style="height:10px;border-radius:999px;background:var(--primary-bg);">
+                      <div class="progress-bar" style="width:${persenStr};background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:999px;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small mt-2">
+                      <span class="fw-bold" style="color:var(--primary);">${terkumpulStr}</span>
+                      <span class="text-muted">dari ${targetStr}</span>
+                    </div>
+                  </div>
+
+                  ${isAktif ? `
+                    <!-- Quick Donate Buttons -->
+                    <div class="row g-2 mb-3">
+                      <div class="col-6"><button type="button" class="prog-quick-btn w-100" data-amount="50000">Rp 50K</button></div>
+                      <div class="col-6"><button type="button" class="prog-quick-btn w-100" data-amount="100000">Rp 100K</button></div>
+                      <div class="col-6"><button type="button" class="prog-quick-btn w-100" data-amount="250000">Rp 250K</button></div>
+                      <div class="col-6"><button type="button" class="prog-quick-btn w-100" data-amount="500000">Rp 500K</button></div>
+                    </div>
+
+                    <!-- Nominal Lainnya -->
+                    <div class="mb-3">
+                      <label class="form-label small fw-semibold mb-1">Nominal Lainnya</label>
+                      <div class="input-group">
+                        <span class="input-group-text fw-bold" style="color:var(--primary);">Rp</span>
+                        <input type="number" id="prog-custom-amount" class="form-control fw-bold" placeholder="Masukkan nominal" min="10000" />
+                      </div>
+                    </div>
+
+                    <!-- Tombol Lari ke Halaman Donasi (Otomatis pilih ID Program & Nominal) -->
+                    <a href="${defaultDonateHref}" id="prog-donate-now-btn" class="aa-submit-btn text-decoration-none">
+                      <i class="fas fa-hand-holding-heart"></i>
+                      <span>Donasi Sekarang</span>
+                    </a>
+                  ` : `
+                    <div class="alert alert-secondary text-center small mb-0">
+                      Program donasi ini telah selesai / ditutup. Terima kasih atas partisipasi jamaah.
+                    </div>
+                  `}
+                </div>
+
+                <!-- Card 2: Detail Program -->
+                <div class="prog-show-card">
+                  <h6 class="fw-bold mb-3 pb-2 border-bottom"><i class="fas fa-info-circle me-1" style="color:var(--primary);"></i> Detail Program</h6>
+                  <div class="d-flex flex-column gap-2 small">
+                    <div class="d-flex justify-content-between">
+                      <span class="text-muted">ID Program:</span>
+                      <span class="fw-bold font-monospace">${progId}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <span class="text-muted">Status:</span>
+                      <span class="fw-bold text-success">${isAktif ? 'Aktif' : 'Selesai'}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <span class="text-muted">Target Dana:</span>
+                      <span class="fw-bold">${targetStr}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <span class="text-muted">Terkumpul:</span>
+                      <span class="fw-bold" style="color:var(--primary);">${terkumpulStr}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <span class="text-muted">Sisa Target:</span>
+                      <span class="fw-bold">${formatRupiah(sisaNum)}</span>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2 mt-1 border-top">
+                      <span class="text-muted">Rekening Resmi:</span>
+                      <span class="fw-bold text-end">Bank Jateng Syariah<br>6172014253</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Interaktivitas tombol cepat & input nominal di Detail Program
+        const qBtns = detailContainer.querySelectorAll('.prog-quick-btn');
+        const cInput = document.getElementById('prog-custom-amount');
+        const dBtn = document.getElementById('prog-donate-now-btn');
+
+        function syncDonateLink(amt) {
+          if (!dBtn) return;
+          const cleanAmt = parseInt(amt, 10) || 0;
+          dBtn.href = cleanAmt >= 10000
+            ? `${basePath}/donasi?program=${encodeURIComponent(progId)}&amount=${cleanAmt}`
+            : defaultDonateHref;
+        }
+
+        qBtns.forEach(btn => {
+          btn.addEventListener('click', function () {
+            qBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const amt = this.dataset.amount;
+            if (cInput) cInput.value = amt;
+            syncDonateLink(amt);
+          });
+        });
+
+        if (cInput) {
+          cInput.addEventListener('input', function () {
+            const val = parseInt(this.value, 10) || 0;
+            qBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.amount, 10) === val));
+            syncDonateLink(val);
+          });
+        }
+      }
+
+      const observer = new MutationObserver(enhanceProgramDetailPage);
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('popstate', enhanceProgramDetailPage);
+      window.addEventListener('DOMContentLoaded', enhanceProgramDetailPage);
+    })();
+  </script>
+
+  <!-- Custom Donation Page (Dinamis dari ID Program & Pre-fill Amount dari Detail Program) -->
   <script>
     (function () {
       const QRIS_IMG_URL = 'https://drive.google.com/thumbnail?id=13WDpNiPMeTIjBG9YZe0AM933PdtptseF&sz=w1000';
@@ -245,10 +478,9 @@
       async function fetchProgramsFromAPI() {
         if (cachedPrograms && cachedPrograms.length > 0) return cachedPrograms;
 
-        // Coba ambil dari berbagai kemungkinan endpoint API GAS Anda
         const apiUrl = (window.CONFIG && window.CONFIG.API_URL) || window.API_URL || '';
         if (apiUrl) {
-          const actions = ['getPrograms', 'programs', 'getAllPrograms'];
+          const actions = ['getInfaqPrograms', 'getPrograms', 'programs'];
           for (const act of actions) {
             try {
               const sep = apiUrl.includes('?') ? '&' : '?';
@@ -264,29 +496,6 @@
             } catch (e) {}
           }
         }
-
-        // Fallback: ambil langsung dari card program yang sudah dirender di halaman jika API belum merespons
-        const domCards = Array.from(document.querySelectorAll('.program-card')).filter(
-          (el) => !el.closest('.hero-program-slider')
-        );
-        if (domCards.length > 0) {
-          return domCards.map((card, i) => {
-            const titleEl = card.querySelector('h5, h6, .card-title');
-            const linkEl = card.querySelector('a[href]');
-            let extractedId = 'PRG-' + (i + 1);
-            if (linkEl) {
-              const href = linkEl.getAttribute('href') || '';
-              const match = href.match(/\/program\/([^/?#]+)/i) || href.match(/[?&]id=([^&]+)/i);
-              if (match && match[1]) extractedId = decodeURIComponent(match[1]);
-            }
-            return {
-              id: extractedId,
-              judul: titleEl ? titleEl.textContent.trim() : 'Program Masjid #' + (i + 1),
-              status: 'Aktif'
-            };
-          });
-        }
-
         return [];
       }
 
@@ -311,7 +520,6 @@
           return;
         }
 
-        // Sembunyikan konten bawaan rute /donasi
         Array.from(mainEl.children).forEach(el => {
           if (el.id !== 'custom-donasi-masjid' && el.style.display !== 'none') {
             el.style.display = 'none';
@@ -359,7 +567,7 @@
               </div>
 
               <form id="aa-donation-form">
-                <!-- Card 1: Pilih Program (Mengambil ID & Judul dari Menu Program) -->
+                <!-- Card 1: Pilih Program -->
                 <div class="aa-form-card">
                   <div class="aa-section-header">
                     <div class="aa-section-icon"><i class="fas fa-heart"></i></div>
@@ -441,7 +649,7 @@
                   </div>
                 </div>
 
-                <!-- Card 4: Ringkasan & Metode Pembayaran QRIS / Bank Jateng Syariah -->
+                <!-- Card 4: Ringkasan & Metode Pembayaran -->
                 <div class="aa-form-card">
                   <div class="aa-summary-inline" id="aa-summary-bar" style="display:none;">
                     <div>
@@ -493,7 +701,6 @@
                 </div>
 
                 <div class="row g-4 align-items-stretch">
-                  <!-- Kolom 1: QRIS -->
                   <div class="col-md-6">
                     <div class="aa-pay-method-box text-center h-100">
                       <div class="fw-bold mb-1" style="color:var(--primary);"><i class="fas fa-qrcode me-1"></i> Scan QRIS Masjid</div>
@@ -509,7 +716,6 @@
                     </div>
                   </div>
 
-                  <!-- Kolom 2: Transfer Bank Jateng Syariah -->
                   <div class="col-md-6">
                     <div class="aa-pay-method-box d-flex flex-column justify-content-between h-100">
                       <div>
@@ -552,29 +758,28 @@
 
         mainEl.appendChild(wrapper);
 
-        // Isi dropdown murni dari daftar program di menu Program beserta ID aslinya
+        const urlParams = new URLSearchParams(window.location.search);
+        const preselectId = urlParams.get('program') || urlParams.get('program_id') || urlParams.get('id');
+        const preselectAmount = parseInt(urlParams.get('amount') || urlParams.get('nominal') || '0', 10);
+
         fetchProgramsFromAPI().then(programs => {
           const select = document.getElementById('aa-program-select');
           if (!select) return;
 
-          // Filter program aktif (jika field status tersedia)
           const activePrograms = programs.filter(p => {
-            const st = String(p.status || 'aktif').toLowerCase();
-            return st !== 'close' && st !== 'closed' && st !== 'nonaktif' && st !== 'selesai';
+            const st = String(p.status || 'aktif').toLowerCase().trim();
+            return st !== 'close' && st !== 'closed' && st !== 'nonaktif' && st !== 'tidak aktif' && st !== 'selesai';
           });
 
           const listToRender = activePrograms.length > 0 ? activePrograms : programs;
 
           if (listToRender.length > 0) {
             select.innerHTML = listToRender.map((p, idx) => {
-              const progId = p.id || p.ID || p.program_id || p.kode || ('PRG-' + (idx + 1));
-              const progTitle = p.judul || p.title || p.nama_program || p.nama || ('Program #' + (idx + 1));
+              const progId = p.id || p.ID || p.program_id || ('PRG-' + (idx + 1));
+              const progTitle = p.judul || p.title || p.nama_program || ('Program #' + (idx + 1));
               return `<option value="${progId}" data-title="${progTitle}">${progTitle}</option>`;
             }).join('');
 
-            // Jika URL memiliki ?program=ID atau ?id=ID, otomatis pilih program tersebut
-            const urlParams = new URLSearchParams(window.location.search);
-            const preselectId = urlParams.get('program') || urlParams.get('program_id') || urlParams.get('id');
             if (preselectId) {
               select.value = preselectId;
             }
@@ -583,7 +788,6 @@
           }
         });
 
-        // Interaktivitas Form
         const amountBtns = wrapper.querySelectorAll('.aa-amount-btn');
         const nominalInput = document.getElementById('aa-nominal-input');
         const nominalFormatted = document.getElementById('aa-nominal-formatted');
@@ -630,34 +834,34 @@
           }
         }
 
-        amountBtns.forEach(btn => {
-          btn.addEventListener('click', function () {
-            amountBtns.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            const val = parseInt(this.dataset.amount, 10);
-            nominalInput.value = val;
-            nominalFormatted.textContent = formatRupiahFull(val);
-            nominalFormatted.classList.add('highlight');
-            summaryAmount.textContent = formatRupiahFull(val);
-            summaryBar.style.display = 'flex';
-            updateStepIndicators();
-          });
-        });
-
-        nominalInput.addEventListener('input', function () {
-          const val = parseInt(this.value, 10) || 0;
+        function applyAmountValue(val) {
+          nominalInput.value = val;
           amountBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.amount, 10) === val));
           nominalFormatted.textContent = val > 0 ? formatRupiahFull(val) : 'Masukkan jumlah donasi';
           nominalFormatted.classList.toggle('highlight', val >= 10000);
           summaryAmount.textContent = formatRupiahFull(val);
           summaryBar.style.display = val >= 10000 ? 'flex' : 'none';
           updateStepIndicators();
+        }
+
+        // Jika ada parameter ?amount=... dari halaman Detail Program, otomatis isi nominalnya!
+        if (preselectAmount >= 10000) {
+          applyAmountValue(preselectAmount);
+        }
+
+        amountBtns.forEach(btn => {
+          btn.addEventListener('click', function () {
+            applyAmountValue(parseInt(this.dataset.amount, 10));
+          });
+        });
+
+        nominalInput.addEventListener('input', function () {
+          applyAmountValue(parseInt(this.value, 10) || 0);
         });
 
         namaInput.addEventListener('input', updateStepIndicators);
         waInput.addEventListener('input', updateStepIndicators);
 
-        // Tombol Salin Rekening
         document.getElementById('aa-copy-rek').addEventListener('click', function () {
           navigator.clipboard.writeText(BANK_REK).then(() => {
             const orig = this.innerHTML;
@@ -666,7 +870,6 @@
           });
         });
 
-        // Submit Form -> Tampilkan QRIS & Rekening Bank Jateng Syariah
         document.getElementById('aa-donation-form').addEventListener('submit', function (e) {
           e.preventDefault();
           const selectEl = document.getElementById('aa-program-select');
@@ -686,7 +889,6 @@
             return;
           }
 
-          // Tandai Step 4 Selesai
           const s4c = document.getElementById('aa-step4-circle');
           const s4l = document.getElementById('aa-step4-label');
           const c3 = document.getElementById('aa-conn-3');
@@ -694,13 +896,11 @@
           s4l.className = 'aa-step-label completed';
           c3.className = 'aa-step-connector done';
 
-          // Isi Ringkasan Pembayaran (ID Program + Nama Program)
           document.getElementById('aa-res-program-id').textContent = programId;
           document.getElementById('aa-res-program').textContent = programTitle;
           document.getElementById('aa-res-nama').textContent = nama;
           document.getElementById('aa-res-nominal').textContent = formatRupiahFull(nominal);
 
-          // Susun Pesan Konfirmasi WhatsApp lengkap dengan ID Program
           const waText =
             `Assalamu'alaikum Admin Masjid Besar Al Mukarromah,\n\n` +
             `Saya ingin mengonfirmasi donasi dengan rincian berikut:\n` +
